@@ -4,9 +4,11 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 )
 
 func main() {
+	ExploreProcess()
 
 	fact, _ := Factorial(5)
 	fmt.Printf("Factorial(5) = %d\n", fact)
@@ -118,4 +120,30 @@ func Compose(f func(int) int, g func(int) int) func(int) int {
 	return func(x int) int {
 		return f(g(x))
 	}
+}
+
+func ExploreProcess() {
+	fmt.Println("=== Process Information ===")
+
+	// 1. Process ID (PID): A unique identifier assigned by the OS to this running program.
+	// It allows the OS to manage resources and signaling for this specific process.
+	fmt.Printf("Current Process ID: %d\n", os.Getpid())
+
+	// 2. Parent PID (PPID): The ID of the process that started this one (e.g., your terminal shell).
+	fmt.Printf("Parent Process ID: %d\n", os.Getppid())
+
+	// 3. Create a slice
+	data := []int{1, 2, 3, 4, 5}
+
+	// 4. Print Memory Addresses
+	// &data is the address of the slice header struct (pointer, len, cap) on the stack.
+	fmt.Printf("Memory address of slice: %p\n", &data)
+
+	// &data[0] is the address of the actual underlying array's first element (usually on the heap).
+	// These are different because the slice header points TO the array.
+	fmt.Printf("Memory address of first element: %p\n", &data[0])
+
+	// 5. Process Isolation Explanation
+	fmt.Println("Note: Other processes cannot access these memory addresses due to process isolation.")
+	fmt.Println("The OS provides each process with its own virtual memory space.")
 }
