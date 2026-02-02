@@ -2,8 +2,15 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"math"
 )
+
+func main() {
+
+	fact, _ := Factorial(5)
+	fmt.Printf("Factorial(5) = %d\n", fact)
+}
 
 func Factorial(n int) (int, error) {
 	if n < 0 {
@@ -42,4 +49,39 @@ func Power(base, exponent int) (int, error) {
 		result *= base
 	}
 	return result, nil
+}
+
+func MakeCounter(start int) func() int {
+
+	count := start
+	return func() int {
+		count++
+		return count
+	}
+}
+
+func MakeMultiplier(factor int) func(int) int {
+
+	return func(x int) int {
+		return x * factor
+	}
+}
+
+func MakeAccumulator(initial int) (func(int), func(int), func() int) {
+
+	acc := initial
+
+	add := func(x int) {
+		acc += x
+	}
+
+	subtract := func(x int) {
+		acc -= x
+	}
+
+	get := func() int {
+		return acc
+	}
+
+	return add, subtract, get
 }

@@ -40,15 +40,15 @@ func TestIsPrime(t *testing.T) {
 		want    bool
 		wantErr bool
 	}{
-		// Requirement: At least 6 cases including 2, small primes, composites, edge cases
-		{"check 2 (smallest prime)", 2, true, false},      // Smallest prime
-		{"check 3 (small prime)", 3, true, false},         // Small prime
-		{"check 4 (small composite)", 4, false, false},    // Small composite
-		{"check 17 (larger prime)", 17, true, false},      // Larger prime
-		{"check 20 (larger composite)", 20, false, false}, // Larger composite
-		{"check 1 (edge case < 2)", 1, false, true},       // Error: < 2
-		{"check 0 (edge case < 2)", 0, false, true},       // Error: < 2
-		{"check negative (edge case)", -5, false, true},   // Error: < 2
+
+		{"check 2 (smallest prime)", 2, true, false},
+		{"check 3 (small prime)", 3, true, false},
+		{"check 4 (small composite)", 4, false, false},
+		{"check 17 (larger prime)", 17, true, false},
+		{"check 20 (larger composite)", 20, false, false},
+		{"check 1 (edge case < 2)", 1, false, true},
+		{"check 0 (edge case < 2)", 0, false, true},
+		{"check negative (edge case)", -5, false, true},
 	}
 
 	for _, tt := range tests {
@@ -73,13 +73,13 @@ func TestPower(t *testing.T) {
 		want     int
 		wantErr  bool
 	}{
-		// Requirement: At least 5 cases including base^0, 0^n, negative exponents
-		{"2 power 3", 2, 3, 8, false},                 // Standard case
-		{"base power 0", 10, 0, 1, false},             // Edge case: x^0 = 1
-		{"0 power n", 0, 5, 0, false},                 // Edge case: 0^n = 0
-		{"negative exponent", 2, -2, 0, true},         // Error case: negative exponent
-		{"negative base odd power", -2, 3, -8, false}, // Negative base handling
-		{"negative base even power", -2, 2, 4, false}, // Negative base handling
+
+		{"2 power 3", 2, 3, 8, false},
+		{"base power 0", 10, 0, 1, false},
+		{"0 power n", 0, 5, 0, false},
+		{"negative exponent", 2, -2, 0, true},
+		{"negative base odd power", -2, 3, -8, false},
+		{"negative base even power", -2, 2, 4, false},
 	}
 
 	for _, tt := range tests {
@@ -91,6 +91,132 @@ func TestPower(t *testing.T) {
 			}
 			if !tt.wantErr && got != tt.want {
 				t.Errorf("Power() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMakeCounter(t *testing.T) {
+
+	tests := []struct {
+		name      string
+		start     int
+		steps     int
+		wantStart int
+	}{
+		{"starts at 0", 0, 3, 1},
+		{"starts at 10", 10, 3, 11},
+		{"starts at negative", -5, 3, -4},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			counter := MakeCounter(tt.start)
+
+			for i := 1; i <= tt.steps; i++ {
+				got := counter()
+				want := tt.start + i
+				if got != want {
+					t.Errorf("call %d: got %d, want %d", i, got, want)
+				}
+			}
+		})
+	}
+
+	t.Run("independence check", func(t *testing.T) {
+		c1 := MakeCounter(0)
+		c2 := MakeCounter(100)
+
+		if got := c1(); got != 1 {
+			t.Errorf("c1 first call: got %d, want 1", got)
+		}
+		if got := c2(); got != 101 {
+			t.Errorf("c2 first call: got %d, want 101", got)
+		}
+		if got := c1(); got != 2 {
+			t.Errorf("c1 second call: got %d, want 2", got)
+		}
+
+		if got := c2(); got != 102 {
+			t.Errorf("c2 second call: got %d, want 102", got)
+		}
+	})
+}
+
+func TestMakeMultiplier(t *testing.T) {
+	tests := []struct {
+		name   string
+		factor int
+		input  int
+		want   int
+	}{
+		{"double 5", 2, 5, 10},
+		{"triple 5", 3, 5, 15},
+		{"multiply by 0", 0, 100, 0},
+		{"multiply by negative", -2, 5, -10},
+		{"multiply negative by negative", -2, -5, 10},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+
+			mult := MakeMultiplier(tt.factor)
+
+			got := mult(tt.input)
+
+			if got != tt.want {
+				t.Errorf("MakeMultiplier(%d)(%d) = %d, want %d", tt.factor, tt.input, got, tt.want)
+			}
+		})
+	}
+}
+
+func TestMakeAccumulator(t *testing.T) {
+	tests := []struct {
+		name    string
+		initial int
+		ops     func(func(int), func(int), func() int)
+		want    int
+	}{
+		{
+			name:    "simple addition",
+			initial: 0,
+			ops: func(add func(int), sub func(int), get func() int) {
+				add(5)
+				add(10)
+			},
+			want: 15,
+		},
+		{
+			name:    "simple subtraction",
+			initial: 10,
+			ops: func(add func(int), sub func(int), get func() int) {
+				sub(3)
+				sub(2)
+			},
+			want: 5,
+		},
+		{
+			name:    "mixed operations",
+			initial: 100,
+			ops: func(add func(int), sub func(int), get func() int) {
+				add(50)
+				sub(25)
+				add(10)
+			},
+			want: 135,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			add, sub, get := MakeAccumulator(tt.initial)
+
+			tt.ops(add, sub, get)
+
+			got := get()
+			if got != tt.want {
+				t.Errorf("Final accumulator value = %d, want %d", got, tt.want)
 			}
 		})
 	}
