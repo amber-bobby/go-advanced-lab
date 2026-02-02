@@ -147,3 +147,30 @@ func ExploreProcess() {
 	fmt.Println("Note: Other processes cannot access these memory addresses due to process isolation.")
 	fmt.Println("The OS provides each process with its own virtual memory space.")
 }
+func DoubleValue(x int) {
+	x = x * 2
+}
+
+func DoublePointer(x *int) {
+	*x = *x * 2
+}
+
+func CreateOnStack() int {
+	x := 42
+	return x
+}
+
+func CreateOnHeap() *int {
+	x := 42
+	return &x
+}
+
+func SwapValues(a, b int) (int, int) {
+	return b, a
+}
+
+func SwapPointers(a, b *int) {
+	temp := *a
+	*a = *b
+	*b = temp
+}

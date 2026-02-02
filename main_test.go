@@ -358,3 +358,54 @@ func TestCompose(t *testing.T) {
 		})
 	}
 }
+
+func TestDoubling(t *testing.T) {
+	t.Run("DoubleValue does not modify original", func(t *testing.T) {
+		val := 10
+		DoubleValue(val)
+		if val != 10 {
+			t.Errorf("DoubleValue modified the original! got %d, want 10", val)
+		}
+	})
+
+	t.Run("DoublePointer modifies original", func(t *testing.T) {
+		val := 10
+		DoublePointer(&val)
+		if val != 20 {
+			t.Errorf("DoublePointer failed to modify original: got %d, want 20", val)
+		}
+	})
+}
+
+func TestSwapValues(t *testing.T) {
+	x, y := 1, 2
+	gotX, gotY := SwapValues(x, y)
+
+	if gotX != 2 || gotY != 1 {
+		t.Errorf("SwapValues() = (%d, %d); want (2, 1)", gotX, gotY)
+	}
+	if x != 1 || y != 2 {
+		t.Errorf("SwapValues() modified original variables: x=%d, y=%d", x, y)
+	}
+}
+
+func TestSwapPointers(t *testing.T) {
+	x, y := 10, 20
+	SwapPointers(&x, &y)
+
+	if x != 20 || y != 10 {
+		t.Errorf("SwapPointers() failed: x=%d, y=%d; want x=20, y=10", x, y)
+	}
+}
+
+func TestHeapStackReturn(t *testing.T) {
+	stackVal := CreateOnStack()
+	if stackVal != 42 {
+		t.Errorf("CreateOnStack() = %d; want 42", stackVal)
+	}
+
+	heapPtr := CreateOnHeap()
+	if heapPtr == nil || *heapPtr != 42 {
+		t.Errorf("CreateOnHeap() returned invalid pointer or value")
+	}
+}
