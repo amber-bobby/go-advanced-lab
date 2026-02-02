@@ -9,9 +9,55 @@ import (
 
 func main() {
 	ExploreProcess()
+	fmt.Println()
 
-	fact, _ := Factorial(5)
-	fmt.Printf("Factorial(5) = %d\n", fact)
+	fmt.Println("=== Math Operations ===")
+	f0, _ := Factorial(0)
+	f5, _ := Factorial(5)
+	f10, _ := Factorial(10)
+	fmt.Printf("Factorials: 0! = %d, 5! = %d, 10! = %d\n", f0, f5, f10)
+
+	for _, n := range []int{17, 20, 25} {
+		p, _ := IsPrime(n)
+		fmt.Printf("Is %d prime? %v\n", n, p)
+	}
+
+	p1, _ := Power(2, 8)
+	p2, _ := Power(5, 3)
+	fmt.Printf("Powers: 2^8 = %d, 5^3 = %d\n", p1, p2)
+	fmt.Println()
+
+	fmt.Println("=== Closures & State ===")
+	countA := MakeCounter(0)
+	countB := MakeCounter(1)
+	fmt.Printf("Counter A (first call): %d\n", countA())
+	fmt.Printf("Counter A (second call): %d\n", countA())
+	fmt.Printf("Counter B (starts fresh): %d\n", countB())
+
+	doubler := MakeMultiplier(2)
+	tripler := MakeMultiplier(3)
+	fmt.Printf("Multiplier Demo: 10 * 2 = %d, 10 * 3 = %d\n", doubler(10), tripler(10))
+	fmt.Println()
+
+	fmt.Println("=== Higher-Order Functions ===")
+	nums := []int{1, 2, 3, 4, 5}
+	doubled := Apply(nums, doubler)
+	evens := Filter(nums, func(n int) bool { return n%2 == 0 })
+	sum := Reduce(nums, 0, func(a, b int) int { return a + b })
+	fmt.Printf("Original: %v\nApplied: %v\nFiltered (evens): %v\nReduced (sum): %d\n", nums, doubled, evens, sum)
+	fmt.Println()
+
+	fmt.Println("=== Pointer Playground ===")
+	v := 10
+	DoubleValue(v)
+	fmt.Printf("After DoubleValue(10): %d (No change)\n", v)
+	DoublePointer(&v)
+	fmt.Printf("After DoublePointer(&10): %d (Modified)\n", v)
+
+	x, y := 1, 2
+	SwapPointers(&x, &y)
+	fmt.Printf("Swapped with pointers: x=%d, y=%d\n", x, y)
+	fmt.Println()
 }
 
 func Factorial(n int) (int, error) {
