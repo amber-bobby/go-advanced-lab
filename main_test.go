@@ -221,3 +221,140 @@ func TestMakeAccumulator(t *testing.T) {
 		})
 	}
 }
+
+func TestApply(t *testing.T) {
+	tests := []struct {
+		name  string
+		input []int
+		op    func(int) int
+		want  []int
+	}{
+		{
+			"square numbers",
+			[]int{1, 2, 3},
+			func(x int) int { return x * x },
+			[]int{1, 4, 9},
+		},
+		{
+			"double numbers",
+			[]int{2, 5, 0},
+			func(x int) int { return x * 2 },
+			[]int{4, 10, 0},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Apply(tt.input, tt.op)
+			// Helper to compare slices
+			if len(got) != len(tt.want) {
+				t.Errorf("Apply() len = %v, want %v", len(got), len(tt.want))
+				return
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("Apply()[%d] = %v, want %v", i, got[i], tt.want[i])
+				}
+			}
+		})
+	}
+}
+
+func TestFilter(t *testing.T) {
+	tests := []struct {
+		name      string
+		input     []int
+		predicate func(int) bool
+		want      []int
+	}{
+		{
+			"keep evens",
+			[]int{1, 2, 3, 4, 5},
+			func(x int) bool { return x%2 == 0 },
+			[]int{2, 4},
+		},
+		{
+			"keep greater than 10",
+			[]int{5, 10, 15, 20},
+			func(x int) bool { return x > 10 },
+			[]int{15, 20},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Filter(tt.input, tt.predicate)
+			if len(got) != len(tt.want) {
+				t.Errorf("Filter() len = %v, want %v", len(got), len(tt.want))
+				return
+			}
+			for i := range got {
+				if got[i] != tt.want[i] {
+					t.Errorf("Filter()[%d] = %v, want %v", i, got[i], tt.want[i])
+				}
+			}
+		})
+	}
+}
+
+func TestReduce(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   []int
+		initial int
+		op      func(int, int) int
+		want    int
+	}{
+		{
+			"sum",
+			[]int{1, 2, 3, 4},
+			0,
+			func(acc, cur int) int { return acc + cur },
+			10,
+		},
+		{
+			"product",
+			[]int{1, 2, 3, 4},
+			1,
+			func(acc, cur int) int { return acc * cur },
+			24,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := Reduce(tt.input, tt.initial, tt.op)
+			if got != tt.want {
+				t.Errorf("Reduce() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCompose(t *testing.T) {
+	addTwo := func(x int) int { return x + 2 }
+	double := func(x int) int { return x * 2 }
+
+	tests := []struct {
+		name string
+		f    func(int) int
+		g    func(int) int
+		arg  int
+		want int
+	}{
+
+		{"double then add", addTwo, double, 5, 12},
+
+		{"add then double", double, addTwo, 5, 14},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			composed := Compose(tt.f, tt.g)
+			got := composed(tt.arg)
+			if got != tt.want {
+				t.Errorf("Compose() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
